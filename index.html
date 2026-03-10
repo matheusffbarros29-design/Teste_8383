@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auxílio OP</title>
+
+<link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ec4899">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icon.png">
+
+  <style>
+* {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent; /* Remove flash azul no celular */
+      outline: none !important; /* Remove borda de site nos botões */
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(180deg, #0a0a0a 0%, #0f0812 50%, #1a0a18 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Background glow */
+    .bg-glow {
+      position: absolute;
+      top: 30%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+
+    .logo {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-dots {
+      display: flex;
+      gap: 3px;
+    }
+
+    .logo-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .logo-dot.pink {
+      width: 5px;
+      height: 5px;
+      background: #ec4899;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .logo-text {
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      font-size: 14px;
+    }
+
+    /* Title */
+    .title {
+      color: #ec4899;
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 24px;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    /* Main Panel */
+    .panel {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      background: rgba(20, 10, 20, 0.9);
+      border: 2px solid #ec4899;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 
+        0 0 30px rgba(236, 72, 153, 0.3),
+        0 0 60px rgba(236, 72, 153, 0.1),
+        inset 0 0 30px rgba(236, 72, 153, 0.05);
+    }
+
+    /* Panel Header */
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .panel-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .panel-icon {
+      width: 24px;
+      height: 24px;
+      color: #ec4899;
+    }
+
+    .panel-title {
+      color: #ec4899;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(60, 50, 60, 0.8);
+      border: none;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .close-btn:hover {
+      background: rgba(80, 70, 80, 0.8);
+      color: white;
+    }
+
+    /* Panel Body */
+    .panel-body {
+      display: flex;
+      gap: 16px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(50, 40, 50, 0.6);
+      border: 1px solid rgba(100, 80, 100, 0.3);
+      color: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+    }
+
+    .sidebar-btn:hover {
+      background: rgba(70, 60, 70, 0.8);
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .sidebar-btn.active {
+      background: #ec4899;
+      border-color: #ec4899;
+      color: white;
+      box-shadow: 0 0 20px rgba(236, 72, 153, 0.5);
+    }
+
+    .sidebar-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Content Area */
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-content {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-content.active {
+      display: flex;
+    }
+
+    /* Option Row */
+    .option-row {
+      background: rgba(40, 30, 40, 0.6);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .option-label {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    /* Toggle Switch */
+.toggle {
+      width: 52px;
+      height: 28px;
+      background: rgba(60, 50, 60, 0.8);
+      border-radius: 14px;
+      position: relative;
+      cursor: pointer;
+      /* Faz a cor mudar suavemente */
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+.toggle.active {
+      background: #007aff; /* Azul de Aplicativo */
+      box-shadow: 0 0 15px rgba(0, 122, 255, 0.5);
+    }
+.toggle-thumb {
+      width: 22px;
+      height: 22px;
+      background: white;
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      /* O movimento não é mais instantâneo, ele desliza: */
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .toggle.active .toggle-thumb {
+      transform: translateX(24px);
+    }
+
+    /* Slider Row */
+    .slider-row {
+      background: rgba(40, 30, 40, 0.6);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .slider-value {
+      color: #ec4899;
+      font-size: 20px;
+      font-weight: 700;
+    }
+.slider-container {
+      position: relative;
+      height: 30px; 
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      /* ESTA LINHA É A QUE TRAVA O PAINEL NO LUGAR */
+      touch-action: none; 
+    }
+
+    .slider-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(80, 70, 80, 0.6);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slider-fill {
+      height: 100%;
+      background: linear-gradient(90deg, rgba(236, 72, 153, 0.3) 0%, rgba(236, 72, 153, 0.5) 100%);
+      border-radius: 4px;
+      transition: width 0.1s;
+    }
+
+    .slider-thumb {
+      width: 20px;
+      height: 20px;
+      background: #ec4899;
+      border-radius: 50%;
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      box-shadow: 0 0 15px rgba(236, 72, 153, 0.6);
+      transition: box-shadow 0.2s;
+    }
+
+    .slider-thumb:active {
+      cursor: grabbing;
+      box-shadow: 0 0 25px rgba(236, 72, 153, 0.8);
+    }
+
+    /* Injection Tab */
+    .inject-btn {
+      width: 100%;
+      padding: 16px 24px;
+      border-radius: 12px;
+      background: #ec4899;
+      border: none;
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+    }
+
+    .inject-btn:hover {
+      background: #db2777;
+      box-shadow: 0 6px 20px rgba(236, 72, 153, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .inject-btn:active {
+      transform: translateY(0);
+    }
+
+    .inject-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .status-circle {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+      position: relative;
+    }
+
+    .status-circle.loading {
+      border-color: #ec4899;
+      border-top-color: transparent;
+      animation: spin 1s linear infinite;
+    }
+
+    .status-circle.success {
+      border-color: #22c55e;
+      background: #22c55e;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .status-text {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 14px;
+    }
+
+    .console-box {
+      background: rgba(15, 10, 15, 0.8);
+      border: 1px solid rgba(236, 72, 153, 0.2);
+      border-radius: 12px;
+      min-height: 120px;
+      padding: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+      overflow-y: auto;
+    }
+
+    .console-line {
+      margin-bottom: 4px;
+    }
+
+    .console-line.success {
+      color: #22c55e;
+    }
+
+    .console-line.error {
+      color: #ef4444;
+    }
+
+    .console-line.info {
+      color: #ec4899;
+    }
+
+    /* Version */
+    .version {
+      position: absolute;
+      bottom: 20px;
+      color: rgba(255, 255, 255, 0.2);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+    }
+
+    /* Hidden panel state */
+    .panel.hidden {
+      display: none;
+    }
+
+    .open-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #ec4899;
+      border: none;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 30px rgba(236, 72, 153, 0.5);
+      transition: all 0.3s;
+    }
+
+    .open-btn.visible {
+      display: flex;
+    }
+
+    .open-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 40px rgba(236, 72, 153, 0.7);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- Logo MatheusFFX -->
+  <div class="logo">
+    <div class="logo-dots">
+      <div class="logo-dot"></div>
+      <div class="logo-dot pink"></div>
+    </div>
+    <span class="logo-text">MatheusFFX</span>
+  </div>
+
+  <!-- Main Panel -->
+  <div class="panel" id="panel">
+    <!-- Header -->
+    <div class="panel-header">
+      <div class="panel-title-group">
+        <svg class="panel-icon" id="headerIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <circle cx="12" cy="12" r="6"/>
+          <circle cx="12" cy="12" r="2"/>
+        </svg>
+        <span class="panel-title" id="headerTitle">AIMBOT</span>
+      </div>
+      <button class="close-btn" onclick="togglePanel()">×</button>
+    </div>
+
+    <!-- Body -->
+    <div class="panel-body">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <button class="sidebar-btn active" data-tab="aimbot" onclick="switchTab('aimbot')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <circle cx="12" cy="12" r="6"/>
+            <circle cx="12" cy="12" r="2"/>
+          </svg>
+        </button>
+        <button class="sidebar-btn" data-tab="arma" onclick="switchTab('arma')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="8" y="2" width="8" height="4" rx="1"/>
+            <rect x="9" y="6" width="6" height="12" rx="1"/>
+            <rect x="7" y="18" width="10" height="4" rx="1"/>
+          </svg>
+        </button>
+        <button class="sidebar-btn" data-tab="diversos" onclick="switchTab('diversos')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+        </button>
+        <button class="sidebar-btn" data-tab="seguranca" onclick="switchTab('seguranca')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+        </button>
+        <button class="sidebar-btn" data-tab="injecao" onclick="switchTab('injecao')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="2" x2="12" y2="6"/>
+            <line x1="12" y1="18" x2="12" y2="22"/>
+            <line x1="2" y1="12" x2="6" y2="12"/>
+            <line x1="18" y1="12" x2="22" y2="12"/>
+            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/>
+            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/>
+            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/>
+            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="content">
+        <!-- Aimbot Tab -->
+        <div class="tab-content active" id="tab-aimbot">
+          <div class="option-row">
+            <span class="option-label">Aimbot</span>
+            <div class="toggle" onclick="toggleSwitch(this)">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+          <div class="option-row">
+            <span class="option-label">Aumentar Precisao</span>
+            <div class="toggle" onclick="toggleSwitch(this)">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-header">
+              <span class="option-label">FOV</span>
+              <span class="slider-value" id="fov-value">10</span>
+            </div>
+            <div class="slider-container">
+              <div class="slider-track">
+                <div class="slider-fill" id="fov-fill" style="width: 10%"></div>
+              </div>
+              <div class="slider-thumb" id="fov-thumb" style="left: 10%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Arma Tab -->
+        <div class="tab-content" id="tab-arma">
+          <div class="option-row">
+            <span class="option-label">Sem Recuo</span>
+            <div class="toggle" onclick="toggleSwitch(this)">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+          <div class="option-row">
+            <span class="option-label">Aumentar Precisao</span>
+            <div class="toggle" onclick="toggleSwitch(this)">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diversos Tab -->
+        <div class="tab-content" id="tab-diversos">
+          <div class="option-row">
+            <span class="option-label">Forcar 120 FPS</span>
+            <div class="toggle" onclick="toggleSwitch(this)">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+          <div class="option-row">
+            <span class="option-label">Otimizacao Rapida</span>
+            <div class="toggle" onclick="toggleSwitch(this)">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seguranca Tab -->
+ <div class="tab-content" id="tab-seguranca">
+  <div class="slider-row">
+    <div class="slider-header">
+      <span class="option-label">Nivel de Protecao</span>
+      <span class="slider-value" id="protection-value">50</span>
+    </div>
+    <div class="slider-container" onclick="updateSlider(event, 'protection')" ontouchmove="updateSlider(event, 'protection')">
+      <div class="slider-track">
+        <div class="slider-fill" id="protection-fill" style="width: 50%"></div>
+      </div>
+      <div class="slider-thumb" id="protection-thumb" style="left: 50%"></div>
+    </div>
+  </div>
+
+  <div class="option-row" style="flex-direction: column; gap: 12px; border: 1px dashed #ec4899; background: rgba(236, 72, 153, 0.05); margin-top: 10px;">
+    <span class="option-label" style="color: #ec4899; font-size: 12px; letter-spacing: 1px; font-weight: bold;">WEB APP OFICIAL</span>
+    
+    <button id="btnInstalar" class="inject-btn" style="display: none; width: 100%; margin: 0; padding: 12px;">
+      INSTALAR APLICATIVO
+    </button>
+
+    <div id="instrucaoIos" style="display: none; text-align: center; color: white; font-size: 13px; line-height: 1.4;">
+      No iPhone: clique em <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#007aff" stroke-width="2" style="vertical-align: middle;"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13"/></svg> e depois em <br><b>"Adicionar à Tela de Início"</b>.
+    </div>
+
+    <div id="msgInstalado" style="display: none; text-align: center;">
+      <span style="color: #22c55e; font-size: 14px; font-weight: bold;">✓ APLICATIVO JÁ INSTALADO</span>
+    </div>
+  </div>
+</div>
+
+        <!-- Injecao Tab -->
+        <div class="tab-content" id="tab-injecao">
+          <button class="inject-btn" onclick="inject('FF')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="2" x2="12" y2="6"/>
+              <line x1="12" y1="18" x2="12" y2="22"/>
+              <line x1="2" y1="12" x2="6" y2="12"/>
+              <line x1="18" y1="12" x2="22" y2="12"/>
+              <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/>
+              <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/>
+              <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/>
+              <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
+            </svg>
+            INJETAR NO FF
+          </button>
+          <button class="inject-btn" onclick="inject('FF MAX')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="2" x2="12" y2="6"/>
+              <line x1="12" y1="18" x2="12" y2="22"/>
+              <line x1="2" y1="12" x2="6" y2="12"/>
+              <line x1="18" y1="12" x2="22" y2="12"/>
+              <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/>
+              <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/>
+              <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/>
+              <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
+            </svg>
+            INJETAR NO FF MAX
+          </button>
+          <div class="status-row">
+            <div class="status-circle" id="status-circle"></div>
+            <span class="status-text" id="status-text">Aguardando injecao...</span>
+          </div>
+          <div class="console-box" id="console">
+            <div class="console-line info">[SISTEMA] Pronto para injecao</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Open Button (when panel is closed) -->
+  <button class="open-btn" id="openBtn" onclick="togglePanel()">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <circle cx="12" cy="12" r="6"/>
+      <circle cx="12" cy="12" r="2"/>
+    </svg>
+  </button>
+
+  <!-- Version -->
+  <span class="version">v2.0.0</span>
+
+  <script>
+const tabs = {
+  aimbot:{title:"AIMBOT",icon:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'},
+  arma:{title:"ARMA",icon:'<rect x="8" y="2" width="8" height="4" rx="1"/><rect x="9" y="6" width="6" height="12" rx="1"/><rect x="7" y="18" width="10" height="4" rx="1"/>'},
+  diversos:{title:"DIVERSOS",icon:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'},
+  seguranca:{title:"SEGURANCA",icon:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>'},
+  injecao:{title:"INJECAO",icon:'<line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/>'}
+};
+
+function switchTab(tab){
+
+  document.querySelectorAll(".sidebar-btn").forEach(btn=>{
+    btn.classList.remove("active");
+  });
+
+  const btn=document.querySelector(`[data-tab="${tab}"]`);
+  if(btn)btn.classList.add("active");
+
+  document.querySelectorAll(".tab-content").forEach(t=>{
+    t.classList.remove("active");
+  });
+
+  const content=document.getElementById("tab-"+tab);
+  if(content)content.classList.add("active");
+
+  if(tabs[tab]){
+    document.getElementById("headerTitle").textContent=tabs[tab].title;
+    document.getElementById("headerIcon").innerHTML=tabs[tab].icon;
+  }
+
+}
+
+function toggleSwitch(el){
+  el.classList.toggle("active");
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hidden");
+  document.getElementById("openBtn").classList.toggle("visible");
+}
+
+function addConsoleLine(text,type=""){
+  const consoleBox=document.getElementById("console");
+
+  const line=document.createElement("div");
+  line.className="console-line "+type;
+  line.textContent=text;
+
+  consoleBox.appendChild(line);
+  consoleBox.scrollTop=consoleBox.scrollHeight;
+}
+
+function abrirApp(tipo){
+
+  const pkg=tipo==="FF"
+  ?"com.dts.freefireth"
+  :"com.dts.freefiremax";
+
+  const iframe=document.createElement("iframe");
+  iframe.style.display="none";
+
+  iframe.src=
+  "intent://launch#Intent;scheme=freefire;package="+pkg+";end";
+
+  document.body.appendChild(iframe);
+
+  setTimeout(()=>{
+    document.body.removeChild(iframe);
+  },2000);
+
+}
+
+function inject(tipo){
+
+  const consoleBox=document.getElementById("console");
+  const statusCircle=document.getElementById("status-circle");
+  const statusText=document.getElementById("status-text");
+
+  consoleBox.innerHTML="";
+
+  const nome=tipo==="FF"?"FF":"FF MAX";
+
+  const linhas=[
+  "[SISTEMA] Pronto para injecao",
+  "[SISTEMA] Iniciando injecao no "+nome,
+  "[PROCESSO] Conectando...",
+  "[PROCESSO] Aplicando modulos...",
+  "[SUCESSO] Injecao concluida"
+  ];
+
+  let i=0;
+
+  statusText.textContent="Injetando...";
+  statusCircle.style.background="#facc15";
+
+  const intervalo=setInterval(()=>{
+
+  if(i<linhas.length){
+
+  addConsoleLine(linhas[i]);
+
+  if(linhas[i].includes("SUCESSO")){
+
+  statusText.textContent="Injecao concluida";
+  statusCircle.style.background="#22c55e";
+
+  setTimeout(()=>{
+  abrirApp(tipo);
+  },500);
+
+  }
+
+  i++;
+
+  }else{
+
+  clearInterval(intervalo);
+
+  }
+
+  },700);
+
+}
+
+
+  // >>Integrate
+  // Free Fire
+  // define.touch.precision_com.dts.freefireth. FFMainActivity
+  // define.touch.velocity_com.dts.freefireth. FFMainActivity
+  // Free Fire Max
+  // define.touch.precision_com.dts.freefiremax.FFMainActivity
+  // define.touch.velocity_com.dts.freefiremax. FFMainActivity
+  // Value (COPY EVERYTHING BELOW AND PASTE IT INTO BOTH)
+
+/* ===============================
+   CONFIGURAÇÕES
+================================= */
+
+const CONFIG = {
+  leveza: 1.35,          // ↑ mais leve (1.10 a 1.40)
+  suavizacao: 0.70,      // ↑ mais suave (0.80 a 0.95)
+  suavizacaoVertical: 0.72, // ajuda subir capa
+  reducaoTranco: 0.6     // recoil visual
+};
+
+/* ===============================
+   VARIÁVEIS INTERNAS
+================================= */
+
+let lastX = 0;
+let lastY = 0;
+let recoilAtual = 0;
+
+/* ===============================
+   FUNÇÕES PRINCIPAIS
+================================= */
+
+// suaviza movimento
+function smooth(valorAtual, valorAnterior, fator) {
+  return valorAnterior * fator + valorAtual * (1 - fator);
+}
+
+// aplica leveza
+function aplicarLeveza(valor) {
+  return valor * CONFIG.leveza;
+}
+
+// reduz tranco visual
+function reduzirRecoil(recoil) {
+  return recoil * (1 - CONFIG.reducaoTranco);
+}
+
+/* ===============================
+   LOOP PRINCIPAL
+================================= */
+
+function atualizarMira(inputX, inputY, recoilInput = 0) {
+
+  // suavização separada (vertical é mais controlada)
+  let suavX = smooth(inputX, lastX, CONFIG.suavizacao);
+  let suavY = smooth(inputY, lastY, CONFIG.suavizacaoVertical);
+
+  lastX = suavX;
+  lastY = suavY;
+
+  // leveza
+  suavX = aplicarLeveza(suavX);
+  suavY = aplicarLeveza(suavY);
+
+  // recoil visual
+  recoilAtual = reduzirRecoil(recoilInput);
+
+  // AQUI você aplica no seu jogo / engine
+  aplicarCamera(suavX, suavY, recoilAtual);
+}
+
+/* ===============================
+   EXEMPLO DE APLICAÇÃO
+================================= */
+
+// Substitua isso pela função real do seu jogo
+function aplicarCamera(x, y, recoil) {
+  // exemplo genérico
+  console.log("Mira X:", x, "Mira Y:", y, "Recoil:", recoil);
+}
+
+/* ===============================
+   EXEMPLO DE INPUT
+================================= */
+
+// exemplo simulando input contínuo
+document.addEventListener("mousemove", (e) => {
+  atualizarMira(e.movementX, e.movementY, 0.2);
+});
+
+  // ===============================
+  // MODOS DE JOGO
+  // ===============================
+  const GAME_MODE = {
+    TRAINING: "training",
+    CASUAL: "casual",
+    X1: "x1",
+    RANKED: "ranked"
+  };
+
+  let currentMode = GAME_MODE.X1;
+
+  // ===============================
+  // CONFIGURAÇÃO DO AIM ASSIST PYTHON PORTADO
+  // ===============================
+  const PYTHON_AIM_CONFIG = {
+    AIM_STRENGTH: 0.30,
+    SMOOTH: 0.92,
+    HEAD_OFFSET: 0.14,
+    FIRE_ONLY: true
+  };
+
+  // ===============================
+  // CLASSE PLAYER (PORTADO DO PYTHON)
+  // ===============================
+  class Player {
+    constructor() {
+      this.view_angle = 0.0;
+      this.is_firing = false;
+      this.x = 0;
+      this.y = 0;
+      this.aimAngle = 0;
+      this.isShooting = false;
+    }
+  }
+
+  // ===============================
+  // FUNÇÕES DE NORMALIZAÇÃO
+  // ===============================
+  function normalize(angle) {
+    while (angle > Math.PI) {
+      angle -= 2 * Math.PI;
+    }
+    while (angle < -Math.PI) {
+      angle += 2 * Math.PI;
+    }
+    return angle;
+  }
+
+  // ===============================
+  // AIM ASSIST ATIVO NO TIRO (PORTADO DO PYTHON)
+  // ===============================
+  function aimAssistOnFire(player, recoil_angle) {
+    if (PYTHON_AIM_CONFIG.FIRE_ONLY && !player.is_firing) {
+      return;
+    }
+
+    // compensação + leve subida pra cabeça
+    let correction = (-recoil_angle + PYTHON_AIM_CONFIG.HEAD_OFFSET);
+
+    // suavização
+    correction *= PYTHON_AIM_CONFIG.AIM_STRENGTH * (1 - PYTHON_AIM_CONFIG.SMOOTH);
+
+    player.view_angle = normalize(player.view_angle + correction);
+  }
+
+  // ===============================
+  // AIM ASSIST MOBILE FF
+  // ===============================
+  let fireTime = 0;
+
+  function getAimAssistSettings() {
+    switch (currentMode) {
+      case GAME_MODE.TRAINING:
+        return { enabled: true, strengthMultiplier: 0.9 };
+      case GAME_MODE.CASUAL:
+        return { enabled: true, strengthMultiplier: 0.9 };
+      case GAME_MODE.X1:
+        return { enabled: true, strengthMultiplier: 0.9 };
+      case GAME_MODE.RANKED:
+        return { enabled: true, multiplier: 0.9 };
+    }
+  }
+
+  function applyAimAssistMobileFF(config) {
+    let {
+      aimX,
+      aimY,
+      aimAngle,
+      enemies,
+      isFiring,
+      deltaTime,
+
+      // 🔥 PERFIL 2 (ACIMA DO LIMITE SEGURO)
+      radius = 150,
+      maxAngle = 0.65,
+      baseStrength = 0.250,
+      headOffset = 30
+    } = config;
+
+    const mode = getAimAssistSettings();
+    if (!mode.enabled) return aimAngle;
+
+    // Só funciona enquanto atira
+    if (isFiring) {
+      fireTime += deltaTime;
+    } else {
+      fireTime = 0;
+      return aimAngle;
+    }
+
+    // Rampa curta no início do tiro (efeito FF)
+    const ramp = Math.min(fireTime / 0.12, 1);
+
+    let bestTargetAngle = null;
+    let bestScore = Infinity;
+
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+
+      // Posição da cabeça
+      const hx = e.x;
+      const hy = e.y - (e.headOffset || headOffset);
+
+      const dx = hx - aimX;
+      const dy = hy - aimY;
+      const dist = Math.hypot(dx, dy);
+      if (dist > radius) continue;
+
+      const targetAngle = Math.atan2(dy, dx);
+
+      let diff = Math.atan2(
+        Math.sin(targetAngle - aimAngle),
+        Math.cos(targetAngle - aimAngle)
+      );
+      diff = Math.abs(diff);
+      if (diff > maxAngle) continue;
+
+      // Score prioriza cabeça + centro da mira
+      const score = diff + (dist / radius);
+
+      if (score < bestScore) {
+        bestScore = score;
+        bestTargetAngle = targetAngle;
+      }
+    }
+
+    if (bestTargetAngle !== null) {
+      // 🔥 AUXÍLIO CONTÍNUO EM TODOS OS TIROS
+      const strength =
+        baseStrength *
+        mode.strengthMultiplier *
+        ramp *
+        (1 - Math.min(bestScore, 1));
+
+      aimAngle += (bestTargetAngle - aimAngle) * strength;
+    }
+
+    return aimAngle;
+  }
+
+  // ===============================
+  // NO RECOIL
+  // ===============================
+  function getNoRecoilSettings() {
+    switch (currentMode) {
+      case GAME_MODE.TRAINING:
+        return { enabled: true, multiplier: 0.9 };
+      case GAME_MODE.CASUAL:
+        return { enabled: true, multiplier: 0.9 };
+      case GAME_MODE.X1:
+        return { enabled: true, multiplier: 0.9 };
+      case GAME_MODE.RANKED:
+        return { enabled: true, multiplier: 0.9 };
+    }
+  }
+
+  // PERFIL 2 — FORTE
+  const NO_RECOIL_PROFILE_2 = {
+    baseCompensation: 0.092, // 🔥 forte (não passe disso)
+    rampTime: 0.15          // resposta rápida
+  };
+
+  let recoilTimer = 0;
+
+  function applyNoRecoil({
+    aimAngle,
+    isFiring,
+    deltaTime
+  }) {
+    const mode = getNoRecoilSettings();
+    if (!mode.enabled) return aimAngle;
+
+    if (isFiring) {
+      recoilTimer += deltaTime;
+    } else {
+      recoilTimer = 0;
+      return aimAngle;
+    }
+
+    // rampa progressiva (evita tranco)
+    const ramp = Math.min(recoilTimer / NO_RECOIL_PROFILE_2.rampTime, 1);
+
+    // compensação final
+    const compensation =
+      NO_RECOIL_PROFILE_2.baseCompensation *
+      ramp *
+      mode.multiplier;
+
+    // aplica compensação (remove subida da mira)
+    aimAngle -= compensation;
+
+    return aimAngle;
+  }
+
+  // ===============================
+  // FOV DINÂMICO
+  // ===============================
+  function getFovSettings() {
+    switch (currentMode) {
+      case GAME_MODE.TRAINING:
+        return { enabled: true, multiplier: 0.9 };
+      case GAME_MODE.CASUAL:
+        return { enabled: true, multiplier: 0.9 };
+      case GAME_MODE.X1:
+        return { enabled: true, multiplier: 0.9 };
+      case GAME_MODE.RANKED:
+        return { enabled: true, multiplier: 0.9 };
+    }
+  }
+
+  // PERFIL 2 — FOV LIVRE
+  const FOV_PROFILE_2 = {
+    minFov: 0,
+    baseFov: 42,
+    firingBonus: 65,
+    maxFov: 360
+  };
+
+  function getDynamicFov({
+    isFiring
+  }) {
+    const mode = getFovSettings();
+    if (!mode.enabled) return FOV_PROFILE_2.minFov;
+
+    let fov = FOV_PROFILE_2.baseFov;
+
+    // bônus somente enquanto atira
+    if (isFiring) {
+      fov += FOV_PROFILE_2.firingBonus;
+    }
+
+    // multiplicador por modo
+    fov *= mode.multiplier;
+
+    // clamp 0 → 360
+    fov = Math.max(FOV_PROFILE_2.minFov,
+      Math.min(fov, FOV_PROFILE_2.maxFov));
+
+    return fov;
+  }
+
+  // ===============================
+  // AIM LOCK — SISTEMA UNIFICADO
+  // ===============================
+
+  // CONFIGURAÇÃO GERAL
+  const AIM_LOCK = {
+    enabled: true,
+
+    // perfil FORTE (um pouco acima do seguro)
+    lockStrength: 0.20,     // força do lock
+    maxSnapAngle: 0.6,      // limite por frame
+    headOffset: 18,         // ajuste para cabeça
+    maxDistance: 999999     // qualquer distância
+  };
+
+  // MULTIPLICADOR POR MODO
+  function getModeMultiplier() {
+    switch (currentMode) {
+      case GAME_MODE.TRAINING: return 1.5;
+      case GAME_MODE.CASUAL:   return 1.5;
+      case GAME_MODE.X1:       return 1.5;
+      case GAME_MODE.RANKED:      return 1.5;
+    }
+  }
+
+  // FUNÇÕES MATEMÁTICAS
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(v, max));
+  }
+
+  function normalizeAngle(a) {
+    while (a > Math.PI) a -= Math.PI * 2;
+    while (a < -Math.PI) a += Math.PI * 2;
+    return a;
+  }
+
+  function lerpAngle(a, b, t) {
+    const diff = normalizeAngle(b - a);
+    return a + diff * t;
+  }
+
+  function getAngle(fromX, fromY, toX, toY) {
+    return Math.atan2(toY - fromY, toX - fromX);
+  }
+
+  // ESCOLHA DO MELHOR ALVO
+  function findTarget(player, enemies, aimAngle, fov) {
+    let bestAngle = null;
+    let bestDiff = fov;
+
+    for (let e of enemies) {
+      if (!e.alive) continue;
+
+      const dy = e.y - AIM_LOCK.headOffset;
+      const angleToEnemy = getAngle(
+        player.x, player.y,
+        e.x, dy
+      );
+
+      const diff = Math.abs(
+        normalizeAngle(angleToEnemy - aimAngle)
+      );
+
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestAngle = angleToEnemy;
+      }
+    }
+
+    return bestAngle;
+  }
+
+  // FUNÇÃO PRINCIPAL
+  function applyAimLock({
+    player,
+    enemies,
+    aimAngle,
+    isFiring,
+    deltaTime,
+    fov
+  }) {
+    if (!AIM_LOCK.enabled) return aimAngle;
+    if (!isFiring) return aimAngle;
+
+    const modeMultiplier = getModeMultiplier();
+    if (modeMultiplier === 0) return aimAngle;
+
+    const targetAngle = findTarget(
+      player,
+      enemies,
+      aimAngle,
+      fov
+    );
+
+    if (targetAngle === null) return aimAngle;
+
+    // força final (ajustada por FPS e modo)
+    const strength =
+      AIM_LOCK.lockStrength *
+      modeMultiplier *
+      Math.min(deltaTime * 60, 1);
+
+    // interpolação suave
+    let newAim = lerpAngle(
+      aimAngle,
+      targetAngle,
+      strength
+    );
+
+    // trava correção máxima por frame
+    const diff = normalizeAngle(newAim - aimAngle);
+    const clamped = clamp(
+      diff,
+      -AIM_LOCK.maxSnapAngle,
+      AIM_LOCK.maxSnapAngle
+    );
+
+    return aimAngle + clamped;
+  }
+
+  // ===============================
+  // EXEMPLO DE USO NO LOOP DO JOGO
+  // ===============================
+  function gameUpdate(deltaTime, player, enemies) {
+    // exemplo de variáveis do jogo
+    let aimAngle = player.aimAngle;
+    const isFiring = player.isShooting;
+
+    // aplica aim assist do Python portado
+    const recoil = 0.2; // simulação de recoil
+    player.is_firing = isFiring;
+    aimAssistOnFire(player, recoil);
+
+    // aplica no recoil
+    aimAngle = applyNoRecoil({
+      aimAngle: aimAngle,
+      isFiring: isFiring,
+      deltaTime: deltaTime
+    });
+
+    // FOV pode ser fixo ou dinâmico
+    const fov = getDynamicFov({
+      isFiring: isFiring
+    });
+
+    // aplica aim lock
+    aimAngle = applyAimLock({
+      player: player,
+      enemies: enemies,
+      aimAngle: aimAngle,
+      isFiring: isFiring,
+      deltaTime: deltaTime,
+      fov: fov
+    });
+
+    // atualiza a mira final
+    player.aimAngle = aimAngle;
+  }
+
+function initSlider(thumbId, fillId, valueId, min, max, initial){
+
+  const thumb = document.getElementById(thumbId);
+  const fill = document.getElementById(fillId);
+  const value = document.getElementById(valueId);
+  const container = thumb.parentElement;
+
+  let dragging = false;
+
+  function update(clientX){
+    const rect = container.getBoundingClientRect();
+    let percent = ((clientX - rect.left) / rect.width) * 100;
+
+    percent = Math.max(0, Math.min(100, percent));
+
+    thumb.style.left = percent + "%";
+    fill.style.width = percent + "%";
+
+    const val = Math.round((percent/100)*(max-min)+min);
+    value.textContent = val;
+  }
+
+  thumb.addEventListener("mousedown",()=>dragging=true);
+  document.addEventListener("mouseup",()=>dragging=false);
+
+  document.addEventListener("mousemove",(e)=>{
+    if(dragging) update(e.clientX);
+  });
+
+  thumb.addEventListener("touchstart",()=>dragging=true);
+
+  document.addEventListener("touchend",()=>dragging=false);
+
+  document.addEventListener("touchmove",(e)=>{
+    if(dragging) update(e.touches[0].clientX);
+  });
+
+  container.addEventListener("click",(e)=>{
+    update(e.clientX);
+  });
+
+}
+initSlider('fov-thumb','fov-fill','fov-value',1,100,10);
+initSlider('protection-thumb','protection-fill','protection-value',0,100,50);
+
+const btnInstalar = document.getElementById('btnInstalar');
+const instrucaoIos = document.getElementById('instrucaoIos');
+const msgInstalado = document.getElementById('msgInstalado');
+
+let promptAndroid;
+
+window.addEventListener('beforeinstallprompt',(e)=>{
+  e.preventDefault();
+  promptAndroid = e;
+  btnInstalar.style.display="flex";
+});
+
+btnInstalar.addEventListener('click',async()=>{
+  if(!promptAndroid) return;
+
+  promptAndroid.prompt();
+
+  const {outcome}=await promptAndroid.userChoice;
+
+  if(outcome==="accepted"){
+    btnInstalar.style.display="none";
+    msgInstalado.style.display="block";
+  }
+});
+
+const isIos=/iPad|iPhone|iPod/.test(navigator.userAgent);
+const standalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+if(isIos && !standalone){
+  instrucaoIos.style.display="block";
+}
+
+if(standalone){
+  btnInstalar.style.display="none";
+  instrucaoIos.style.display="none";
+  msgInstalado.style.display="block";
+}
+
+// Registro do Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(err => console.log("Erro SW:", err));
+}
+
+  </script>
+</body>
+</html>
