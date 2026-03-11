@@ -744,18 +744,26 @@ function addConsoleLine(text,type=""){
   consoleBox.appendChild(line);
   consoleBox.scrollTop=consoleBox.scrollHeight;
 }
-
 function abrirApp(tipo){
 
-  const pkg=tipo==="FF"
-  ?"com.dts.freefireth"
-  :"com.dts.freefiremax";
+  const pkg = tipo === "FF"
+    ? "com.dts.freefireth"
+    : "com.dts.freefiremax";
 
-  const iframe=document.createElement("iframe");
-  iframe.style.display="none";
+  const scheme = tipo === "FF"
+    ? "freefire://"
+    : "freefiremax://";
 
-  iframe.src=
-  "intent://launch#Intent;scheme=freefire;package="+pkg+";end";
+
+  // ===== TENTATIVA 1 (ANDROID - INTENT) =====
+  const iframe = document.createElement("iframe");
+  iframe.style.display = "none";
+
+  iframe.src =
+    "intent://launch#Intent;" +
+    "scheme=freefire;" +
+    "package=" + pkg + ";" +
+    "end";
 
   document.body.appendChild(iframe);
 
@@ -763,61 +771,84 @@ function abrirApp(tipo){
     document.body.removeChild(iframe);
   },2000);
 
+
+  // ===== TENTATIVA 2 (IOS / UNIVERSAL) =====
+  setTimeout(()=>{
+
+    const a = document.createElement("a");
+    a.href = scheme;
+    a.style.display = "none";
+    a.target = "_self";
+
+    document.body.appendChild(a);
+    a.click();
+
+    setTimeout(()=>{
+      document.body.removeChild(a);
+    },1000);
+
+  },900);
+
 }
+
+
 
 function inject(tipo){
 
-  const consoleBox=document.getElementById("console");
-  const statusCircle=document.getElementById("status-circle");
-  const statusText=document.getElementById("status-text");
+  const consoleBox = document.getElementById("console");
+  const statusCircle = document.getElementById("status-circle");
+  const statusText = document.getElementById("status-text");
 
-  consoleBox.innerHTML="";
+  consoleBox.innerHTML = "";
 
-  const nome=tipo==="FF"?"FF":"FF MAX";
+  const nome = tipo === "FF" ? "FF" : "FF MAX";
 
-  const linhas=[
-  "[SISTEMA] Pronto para injecao",
-  "[SISTEMA] Iniciando injecao no "+nome,
-  "[PROCESSO] Conectando...",
-  "[PROCESSO] Aplicando modulos...",
-  "[SUCESSO] Injecao concluida"
+  const linhas = [
+    "[SISTEMA] Pronto para injecao",
+    "[SISTEMA] Iniciando injecao no " + nome,
+    "[PROCESSO] Conectando...",
+    "[PROCESSO] Aplicando modulos...",
+    "[SUCESSO] Injecao concluida"
   ];
 
-  let i=0;
+  let i = 0;
 
-  statusText.textContent="Injetando...";
-  statusCircle.style.background="#facc15";
+  statusText.textContent = "Injetando...";
+  statusCircle.style.background = "#facc15";
 
-  const intervalo=setInterval(()=>{
+  const intervalo = setInterval(()=>{
 
-  if(i<linhas.length){
+    if(i < linhas.length){
 
-  addConsoleLine(linhas[i]);
+      const line = document.createElement("div");
+      line.className = "console-line";
+      line.textContent = linhas[i];
 
-  if(linhas[i].includes("SUCESSO")){
+      consoleBox.appendChild(line);
+      consoleBox.scrollTop = consoleBox.scrollHeight;
 
-  statusText.textContent="Injecao concluida";
-  statusCircle.style.background="#22c55e";
+      if(linhas[i].includes("[SUCESSO]")){
 
-  setTimeout(()=>{
-  abrirApp(tipo);
-  },500);
+        statusText.textContent = "Injecao concluida!";
+        statusCircle.style.background = "#22c55e";
 
-  }
+        setTimeout(()=>{
+          abrirApp(tipo);
+        },600);
 
-  i++;
+      }
 
-  }else{
+      i++;
 
-  clearInterval(intervalo);
+    } else {
 
-  }
+      clearInterval(intervalo);
+
+    }
 
   },700);
 
 }
-
-
   // >>Integrate
   // Free Fire
   // define.touch.precision_com.dts.freefireth. FFMainActivity
